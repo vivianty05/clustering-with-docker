@@ -1,45 +1,43 @@
-version: '3.1'
+version: '3.8'
 
 services:
-
-  mongo:
-    image: mongo
-    restart: always
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: root
-      MONGO_INITDB_ROOT_PASSWORD: example
-
-  mongo-express:
-    image: mongo-express
-    restart: always
+  nginx:
+    image: registry.mygit.th-deg.de/sb06474/clustering-mit-docker/nginx:latest
+    deploy:
+      replicas: 4  # Set the number of replicas according to your requirement
+      placement:
+        constraints: [node.role == worker]  # Constraints to deploy on worker nodes
     ports:
-      - 8081:8081
-    environment:
-      ME_CONFIG_MONGODB_ADMINUSERNAME: root
-      ME_CONFIG_MONGODB_ADMINPASSWORD: example
-      ME_CONFIG_MONGODB_URL: mongodb://root:example@mongo:27017/
-      
-  web:
-    image: nginx
+      - "80:80"  # Expose Nginx on port 80
+    networks:
+      - app_net
+
+  mongodb:
+    image: registry.mygit.th-deg.de/sb06474/clustering-mit-docker/mongo:latest
+    deploy:
+      replicas: 3  # Set the number of replicas according to your requirement
+      placement:
+        constraints: [node.role == worker]  # Constraints to deploy on worker nodes
     volumes:
-      - ./templates:/etc/nginx/templates
-    ports:
-      - "8080:80"
-    environment:
-      - NGINX_HOST=foobar.com
-      - NGINX_PORT=8
+      - mongodb_data:/data/db  # Persist MongoDB data
+    networks:
+      - app_net
 
   grafana:
-    image: grafana/grafana-enterprise
-    container_name: grafana
-    restart: unless-stopped
-    environment:
-      - GF_SERVER_ROOT_URL=http://my.grafana.server/
-      - GF_INSTALL_PLUGINS=grafana-clock-panel
+    image: registry.mygit.th-deg.de/sb06474/clustering-mit-docker/grafana/grafana:latest
+    deploy:
+      replicas: 2  # Set the number of replicas according to your requirement
+      placement:
+        constraints: [node.role == worker]  # Constraints to deploy on worker nodes
     ports:
-      - '3000:3000'
-    volumes:
-      - 'grafana_storage:/var/lib/grafana'
+      - "3000:3000"  # Expose Grafana on port 3000
+    networks:
+      - app_net
+
+networks:
+  app_net:
+    driver: overlay
 
 volumes:
-  grafana_storage: {}
+  mongodb_data:
+    driver: overlay
