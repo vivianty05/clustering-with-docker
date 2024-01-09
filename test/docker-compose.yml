@@ -1,0 +1,112 @@
+version: '3.3'
+services:
+
+  ## Nodejs App
+  node:
+    build:
+      context: ./node
+      args:
+        - NODE_VERSION=latest
+        - PROJECT_PATH=/opt/app/
+        - NODE_ENV=production
+        - YARN=false
+    image: node-thd
+    container_name: "node"
+    restart: always
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./app:/opt/app:rw
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/hostname:/tmp/host
+    entrypoint: run-node "node server.js"
+    tty: true
+    healthcheck:
+      test: ["CMD", "curl", "-I", "http://localhost:8000"]
+
+  ## Mongodb
+  mongo:
+    build:
+      context: ./mongo
+    image: mongo-thd:latest
+    container_name: "mongo"
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - /opt/mongodb/:/var/lib/mongodb
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    healthcheck:
+      test: ["CMD", "nc", "-vz", "localhost", "27017"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: "${ROOT_USERNAME}"
+      MONGO_INITDB_ROOT_PASSWORD: "${ROOT_PASSWORD}"
+      MONGO_INITDB_DATABASE: "${INITDB_DATABASE}"
+
+  mongo-express:
+    build:
+      context: ./mongo-express
+    image: mongo-express-thd:latest
+    container_name: mongo-express
+    restart: always
+    depends_on:
+      - 'mongo'
+    ports:
+      - "8081:8081"
+    links:
+      - "mongo"
+    volumes:
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    healthcheck:
+      test: ["CMD", "nc", "-vz", "mongo:27017"]
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: "${ROOT_USERNAME}"
+      ME_CONFIG_MONGODB_ADMINPASSWORD: "${ROOT_PASSWORD}"
+      ME_CONFIG_BASICAUTH_USERNAME: "${EXPRESS_USERNAME}"
+      ME_CONFIG_BASICAUTH_PASSWORD: "${EXPRESS_PASSWORD}"
+      ME_CONFIG_MONGODB_ENABLE_ADMIN: "false"
+      ME_CONFIG_MONGODB_AUTH_DATABASE: "${INITDB_DATABASE}"
+      ME_CONFIG_MONGODB_AUTH_USERNAME: "${ROOT_USERNAME}"
+      ME_CONFIG_MONGODB_AUTH_PASSWORD: "${ROOT_PASSWORD}"
+      ME_CONFIG_OPTIONS_EDITORTHEME: ambiance
+      ME_CONFIG_MONGODB_SERVER: "mongo"
+
+  ## Nginx	
+  nginx:
+    build:
+      context: ./nginx
+      args:
+        - WEB_REVERSE_PROXY_PORT=8000
+        - WEB_SSL=false
+        - SELF_SIGNED=false
+        - NO_DEFAULT=false
+    image: nginx-thd:latest
+    container_name: nginx
+    restart: always
+    volumes:
+      - /opt/logs/nginx/:/var/log/nginx
+      #- /opt/nginx:/etc/nginx/
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    links:
+      - "node"
+    ports:
+      - "80:80"
+      - "443:443"
+    healthcheck:
+      test: ["CMD", "curl", "-I", "http://node:8000"]
+    tty: true
+
+  ## Swarm Visualizer
+  visualizer:
+    build: 
+      context: ./visualizer
+    image: visualizer-thd:latest
+    container_name: "swarm-visualizer"
+    volumes:
+    - "/var/run/docker.sock:/var/run/docker.sock"
+    ports:
+    - "8082:8080"
