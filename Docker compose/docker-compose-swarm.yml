@@ -3,19 +3,20 @@ version: '3.8'
 services:
   nginx:
     image: registry.mygit.th-deg.de/sb06474/clustering-mit-docker/nginx:latest
-    deploy:
-      replicas: 4  # Set the number of replicas according to your requirement
-      placement:
-        constraints: [node.role == worker]  # Constraints to deploy on worker nodes
     ports:
       - "80:80"  # Expose Nginx on port 80
+    deploy:
+      replicas: 1  # Set the number of replicas according to your requirement
+      placement:
+        constraints: [node.role == worker]  # Constraints to deploy on worker nodes
+    
     networks:
       - app_net
 
   mongodb:
     image: registry.mygit.th-deg.de/sb06474/clustering-mit-docker/mongo:latest
     deploy:
-      replicas: 3  # Set the number of replicas according to your requirement
+      replicas: 1  # Set the number of replicas according to your requirement
       placement:
         constraints: [node.role == worker]  # Constraints to deploy on worker nodes
     volumes:
@@ -25,12 +26,13 @@ services:
 
   grafana:
     image: registry.mygit.th-deg.de/sb06474/clustering-mit-docker/grafana/grafana:latest
-    deploy:
-      replicas: 2  # Set the number of replicas according to your requirement
-      placement:
-        constraints: [node.role == worker]  # Constraints to deploy on worker nodes
     ports:
       - "3000:3000"  # Expose Grafana on port 3000
+    deploy:
+      replicas: 1  # Set the number of replicas according to your requirement
+      placement:
+        constraints: [node.role == worker]  # Constraints to deploy on worker nodes
+    
     networks:
       - app_net
 
