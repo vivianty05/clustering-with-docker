@@ -1,0 +1,38 @@
+version: '3'
+
+services:
+  web:
+    image: nginx
+    ports:
+      - 80:80  
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.role == worker] 
+
+  Db:
+    image: mongo
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: example
+
+  Db-express:
+    image: mongo-express
+    restart: always
+    ports:
+      - 8081:8081
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: root
+      ME_CONFIG_MONGODB_ADMINPASSWORD: example
+      ME_CONFIG_MONGODB_URL: mongodb://root:example@mongo:27017/
+    
+
+  grafana:
+    image: grafana/grafana
+    ports:
+      - 3000:3000 
+    deploy:
+      replicas: 1 
+      placement:
+        constraints: [node.role == worker] 
