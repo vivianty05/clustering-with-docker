@@ -9,7 +9,7 @@ services:
       replicas: 4
       restart_policy:
         condition: on-failure
-    Db:
+  Db:
     image: mongo
     ports: 
       - 27017:27017
