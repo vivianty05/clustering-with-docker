@@ -20,7 +20,8 @@ services:
     deploy:
       mode: replicated
       replicas: 1
-      restart_policy: on-failure
+      restart_policy:
+        condition: on-failure
     environment:
       MONGO_INITDB_ROOT_USERNAME: user
       MONGO_INITDB_ROOT_PASSWORD: pass
