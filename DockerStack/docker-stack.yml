@@ -10,15 +10,18 @@ services:
       restart_policy:
         condition: on-failure
   mongo:
-    image: mongo:7.0
+    image: mongo:latest
     ports: 
       - 27017:27017
+    deploy:
+      mode: replicated
+      replicas: 1
     restart: unless-stopped
     environment:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: password
     volumes:
-      - mongodata:/data/db
+      - ./database-data:/data/db
   mongo-express:
     image: mongo-express:latest
     restart: unless-stopped
@@ -30,7 +33,6 @@ services:
       ME_CONFIG_MONGODB_SERVER: "mongo"
   grafana:
     image: grafana/grafana
-    container_name: grafana
     restart: unless-stopped
     environment:
       - GF_SERVER_ROOT_URL=http://my.grafana.server/
@@ -50,5 +52,3 @@ services:
         constraints: [node.role == manager]
 volumes:
   grafana_storage: {}
-  mongodata:
-    driver: local
