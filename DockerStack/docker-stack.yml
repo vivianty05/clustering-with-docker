@@ -1,7 +1,7 @@
 version: "3.8"
 services:
   nginx:
-    image: registry.mygit.th-deg.de/sb06474/clustering-mit-docker/nginx:latest
+    image: nginx
     ports:
       - 80:80
     deploy:
@@ -10,7 +10,7 @@ services:
       restart_policy:
         condition: on-failure
   Db:
-    image: registry.mygit.th-deg.de/sb06474/clustering-mit-docker/mongo:latest
+    image: mongo
     ports: 
       - 27017:27017
     restart: always
@@ -18,7 +18,7 @@ services:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: example
   Db-express:
-    image: registry.mygit.th-deg.de/sb06474/clustering-mit-docker/mongo-express:latest
+    image: mongo-express
     restart: always
     ports:
       - 8081:8081
@@ -27,7 +27,7 @@ services:
       ME_CONFIG_MONGODB_ADMINPASSWORD: example
       ME_CONFIG_MONGODB_URL: mongodb://root:example@mongo:27017/
   grafana:
-    image: registry.mygit.th-deg.de/sb06474/clustering-mit-docker/grafana/grafana:latest
+    image: grafana/grafana
     container_name: grafana
     restart: unless-stopped
     environment:
@@ -38,7 +38,7 @@ services:
     volumes:
       - grafana_storage:/var/lib/grafana
   visualizer:
-    image: registry.mygit.th-deg.de/sb06474/clustering-mit-docker/visualizer:latest
+    image: dockersamples/visualizer:stable
     ports:
       - 8080:8080
     volumes:
