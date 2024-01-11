@@ -13,7 +13,6 @@ services:
       - CONN_STTR=mongodb://user:pass@mongodb
     depends_on:
       - mongodb
-    DATABASE:
   mongodb:
     image: mongo:latest
     ports: 
