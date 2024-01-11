@@ -10,7 +10,7 @@ services:
       restart_policy:
         condition: on-failure
   mongo:
-    image: mongo:latest
+    image: mongo:7.0
     ports: 
       - 27017:27017
     restart: unless-stopped
@@ -18,7 +18,7 @@ services:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: password
     volumes:
-      - ./database-data:/data/db
+      - mongodata:/data/db
   mongo-express:
     image: mongo-express:latest
     restart: unless-stopped
@@ -50,3 +50,5 @@ services:
         constraints: [node.role == manager]
 volumes:
   grafana_storage: {}
+  mongodata:
+    driver: local
